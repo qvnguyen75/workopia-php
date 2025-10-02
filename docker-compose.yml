@@ -1,0 +1,60 @@
+version: '3.8'
+
+services:
+  # PHP Application
+  app:
+    build: .
+    container_name: workopia-app
+    ports:
+      - "7777:80"
+    volumes:
+      - .:/var/www/html
+      - ./public:/var/www/html/public
+    depends_on:
+      - db
+    environment:
+      - APACHE_DOCUMENT_ROOT=/var/www/html/public
+    networks:
+      - workopia-network
+
+  # MySQL Database
+  db:
+    image: mysql:8.0
+    container_name: workopia-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: workopia
+      MYSQL_USER: workopia_user
+      MYSQL_PASSWORD: workopia_password
+      MYSQL_ROOT_PASSWORD: root_password
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./workopia.sql:/docker-entrypoint-initdb.d/workopia.sql
+    ports:
+      - "3309:3306"
+    networks:
+      - workopia-network
+
+  # phpMyAdmin (optional - for database management)
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: workopia-phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+      PMA_USER: workopia_user
+      PMA_PASSWORD: workopia_password
+    ports:
+      - "7778:80"
+    depends_on:
+      - db
+    networks:
+      - workopia-network
+
+volumes:
+  db_data:
+
+networks:
+  workopia-network:
+    driver: bridge

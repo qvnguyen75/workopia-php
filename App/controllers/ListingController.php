@@ -14,7 +14,7 @@ class ListingController
 
   public function __construct()
   {
-    $config = require basePath('config/db.php');
+    $config = require basePath('config/_db.php');
     $this->db = new Database($config);
   }
 
